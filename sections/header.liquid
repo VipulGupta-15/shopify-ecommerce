@@ -1,0 +1,536 @@
+{{ 'component-header.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .header-{{ section.id }} {
+    background: {{ section.settings.background_color | default: '#ffffff' }};
+    border-bottom: 1px solid {{ section.settings.border_color | default: '#e0e0e0' }};
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: all 0.3s ease;
+  }
+
+  .header-{{ section.id }}.header--scrolled {
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .header__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: {{ section.settings.header_height | default: 80 }}px;
+  }
+
+  .header__logo {
+    flex-shrink: 0;
+  }
+
+  .header__logo img {
+    height: {{ section.settings.logo_height | default: 40 }}px;
+    width: auto;
+  }
+
+  .header__logo-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: {{ section.settings.logo_color | default: '#1a1a1a' }};
+    text-decoration: none;
+  }
+
+  .header__nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .header__nav-item {
+    position: relative;
+  }
+
+  .header__nav-link {
+    color: {{ section.settings.nav_color | default: '#1a1a1a' }};
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .header__nav-link:hover {
+    color: {{ section.settings.nav_hover_color | default: '#ff4757' }};
+    background: rgba(255, 71, 87, 0.1);
+  }
+
+  .header__nav-link.has-dropdown::after {
+    content: '▼';
+    font-size: 0.8rem;
+    margin-left: 0.5rem;
+    transition: transform 0.3s ease;
+  }
+
+  .header__nav-link.has-dropdown:hover::after {
+    transform: rotate(180deg);
+  }
+
+  /* Mega Menu */
+  .header__mega-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    padding: 2rem;
+    min-width: 600px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1001;
+  }
+
+  .header__nav-item:hover .header__mega-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .mega-menu__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  .mega-menu__column h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #ff4757;
+  }
+
+  .mega-menu__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .mega-menu__list li {
+    margin-bottom: 0.5rem;
+  }
+
+  .mega-menu__list a {
+    color: #666;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+  }
+
+  .mega-menu__list a:hover {
+    color: #ff4757;
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .header__search {
+    position: relative;
+  }
+
+  .header__search-input {
+    padding: 0.75rem 1rem;
+    border: 2px solid transparent;
+    border-radius: 25px;
+    background: #f8f9fa;
+    width: 300px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+  }
+
+  .header__search-input:focus {
+    outline: none;
+    border-color: #ff4757;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1);
+  }
+
+  .header__search-button {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  .header__search-button:hover {
+    color: #ff4757;
+  }
+
+  .header__action-btn {
+    position: relative;
+    background: none;
+    border: none;
+    color: {{ section.settings.icon_color | default: '#1a1a1a' }};
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .header__action-btn:hover {
+    background: rgba(255, 71, 87, 0.1);
+    color: #ff4757;
+  }
+
+  .header__action-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff4757;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.4rem;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .header__mobile-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: {{ section.settings.icon_color | default: '#1a1a1a' }};
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Mobile Menu */
+  .header__mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: #ffffff;
+    z-index: 1002;
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  .header__mobile-menu.active {
+    display: block;
+  }
+
+  .header__mobile-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #1a1a1a;
+    cursor: pointer;
+  }
+
+  .header__mobile-nav {
+    margin-top: 3rem;
+  }
+
+  .header__mobile-nav-item {
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .header__mobile-nav-link {
+    display: block;
+    padding: 1rem 0;
+    color: #1a1a1a;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .header__mobile-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .header__mobile-search {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  /* Responsive */
+  @media screen and (max-width: 989px) {
+    .header__nav {
+      display: none;
+    }
+
+    .header__search {
+      display: none;
+    }
+
+    .header__mobile-toggle {
+      display: block;
+    }
+
+    .header__container {
+      padding: 0 1rem;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .header__container {
+      height: 60px;
+    }
+
+    .header__logo img {
+      height: 30px;
+    }
+
+    .header__logo-text {
+      font-size: 1.2rem;
+    }
+
+    .header__actions {
+      gap: 0.5rem;
+    }
+
+    .header__action-btn {
+      font-size: 1rem;
+      padding: 0.4rem;
+    }
+  }
+{%- endstyle -%}
+
+<header class="header-{{ section.id }}" id="header-{{ section.id }}">
+  <div class="header__container">
+    <!-- Logo -->
+    <div class="header__logo">
+      {%- if section.settings.logo != blank -%}
+        <a href="/">
+          <img src="{{ section.settings.logo | image_url: width: 200 }}" alt="{{ shop.name }}">
+        </a>
+      {%- else -%}
+        <a href="/" class="header__logo-text">{{ shop.name }}</a>
+      {%- endif -%}
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="header__nav">
+      {%- for link in section.settings.menu.links -%}
+        <div class="header__nav-item">
+          <a href="{{ link.url }}" class="header__nav-link{% if link.links.size > 0 %} has-dropdown{% endif %}">
+            {{ link.title }}
+          </a>
+          
+          {%- if link.links.size > 0 -%}
+            <div class="header__mega-menu">
+              <div class="mega-menu__grid">
+                {%- for child_link in link.links -%}
+                  <div class="mega-menu__column">
+                    <h3>{{ child_link.title }}</h3>
+                    {%- if child_link.links.size > 0 -%}
+                      <ul class="mega-menu__list">
+                        {%- for grandchild_link in child_link.links -%}
+                          <li><a href="{{ grandchild_link.url }}">{{ grandchild_link.title }}</a></li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- endif -%}
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </nav>
+
+    <!-- Actions -->
+    <div class="header__actions">
+      <!-- Search -->
+      <div class="header__search">
+        <input type="text" class="header__search-input" placeholder="Search products...">
+        <button class="header__search-button">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Wishlist -->
+      <button class="header__action-btn" aria-label="Wishlist">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="header__action-badge">0</span>
+      </button>
+
+      <!-- Cart -->
+      <button class="header__action-btn" aria-label="Cart" onclick="toggleCart()">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+        </svg>
+        <span class="header__action-badge" id="cart-count">{{ cart.item_count }}</span>
+      </button>
+
+      <!-- User Account -->
+      <button class="header__action-btn" aria-label="Account">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+      </button>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="header__mobile-toggle" onclick="toggleMobileMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="header__mobile-menu" id="mobile-menu">
+    <button class="header__mobile-close" onclick="toggleMobileMenu()">×</button>
+    
+    <nav class="header__mobile-nav">
+      {%- for link in section.settings.menu.links -%}
+        <div class="header__mobile-nav-item">
+          <a href="{{ link.url }}" class="header__mobile-nav-link">{{ link.title }}</a>
+        </div>
+      {%- endfor -%}
+    </nav>
+
+    <div class="header__mobile-actions">
+      <input type="text" class="header__mobile-search" placeholder="Search products...">
+      <button class="header__action-btn">Wishlist</button>
+      <button class="header__action-btn">Cart</button>
+      <button class="header__action-btn">Account</button>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Header scroll effect
+  window.addEventListener('scroll', function() {
+    const header = document.getElementById('header-{{ section.id }}');
+    if (window.scrollY > 50) {
+      header.classList.add('header--scrolled');
+    } else {
+      header.classList.remove('header--scrolled');
+    }
+  });
+
+  // Mobile menu toggle
+  function toggleMobileMenu() {
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenu.classList.toggle('active');
+  }
+
+  // Cart toggle (placeholder)
+  function toggleCart() {
+    // Implement cart drawer functionality
+    console.log('Toggle cart');
+  }
+
+  // Update cart count
+  function updateCartCount(count) {
+    const cartBadge = document.getElementById('cart-count');
+    if (cartBadge) {
+      cartBadge.textContent = count;
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "default": 40,
+      "label": "Logo height"
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "min": 60,
+      "max": 120,
+      "step": 10,
+      "default": 80,
+      "label": "Header height"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "default": "#ffffff",
+      "label": "Background color"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "default": "#e0e0e0",
+      "label": "Border color"
+    },
+    {
+      "type": "color",
+      "id": "logo_color",
+      "default": "#1a1a1a",
+      "label": "Logo color"
+    },
+    {
+      "type": "color",
+      "id": "nav_color",
+      "default": "#1a1a1a",
+      "label": "Navigation color"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_color",
+      "default": "#ff4757",
+      "label": "Navigation hover color"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "default": "#1a1a1a",
+      "label": "Icon color"
+    }
+  ]
+}
+{% endschema %}

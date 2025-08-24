@@ -1,0 +1,159 @@
+/* Price Component Styles */
+.price {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.price__regular {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ff4757;
+}
+
+.price__sale {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ff4757;
+}
+
+.price__compare {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.price__badge {
+  background: #ff4757;
+  color: #ffffff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.price__badge.sale {
+  background: #ff4757;
+}
+
+.price__badge.new {
+  background: #28a745;
+}
+
+.price__badge.bestseller {
+  background: #ffc107;
+  color: #1a1a1a;
+}
+
+.price__unit {
+  font-size: 0.9rem;
+  color: #666;
+  margin-left: 0.5rem;
+}
+
+.price__installments {
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+.price__tax {
+  font-size: 0.8rem;
+  color: #999;
+  margin-top: 0.25rem;
+}
+
+/* Price variations */
+.price--large .price__regular,
+.price--large .price__sale {
+  font-size: 1.5rem;
+}
+
+.price--large .price__compare {
+  font-size: 1.2rem;
+}
+
+.price--small .price__regular,
+.price--small .price__sale {
+  font-size: 1rem;
+}
+
+.price--small .price__compare {
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media screen and (max-width: 749px) {
+  .price__regular,
+  .price__sale {
+    font-size: 1.1rem;
+  }
+
+  .price__compare {
+    font-size: 0.9rem;
+  }
+
+  .price--large .price__regular,
+  .price--large .price__sale {
+    font-size: 1.3rem;
+  }
+}
+
+/* Price with discount percentage */
+.price-with-discount {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.price-discount-percentage {
+  background: #ff4757;
+  color: #ffffff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Price range */
+.price-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.price-range__from {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.price-range__to {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ff4757;
+}
+
+/* Price loading state */
+.price-skeleton {
+  height: 1.5rem;
+  background: #e0e0e0;
+  border-radius: 4px;
+  width: 80px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}

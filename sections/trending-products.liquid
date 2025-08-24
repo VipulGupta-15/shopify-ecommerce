@@ -1,0 +1,424 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign products_to_display = 0
+  assign more_in_collection = false
+  
+  if section.settings.collection != blank
+    assign products_to_display = section.settings.collection.all_products_count
+
+    if section.settings.collection.all_products_count > section.settings.products_to_show
+      assign products_to_display = section.settings.products_to_show
+      assign more_in_collection = true
+    endif
+  endif
+
+  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
+  assign columns_desktop_int = section.settings.columns_desktop | plus: 0
+  assign show_mobile_slider = false
+  if section.settings.swipe_on_mobile and products_to_display > columns_mobile_int
+    assign show_mobile_slider = true
+  endif
+
+  assign show_desktop_slider = false
+  if section.settings.enable_desktop_slider and products_to_display > section.settings.columns_desktop
+    assign show_desktop_slider = true
+  endif
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .trending-products-{{ section.id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .trending-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .trending-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 1rem;
+  }
+
+  .trending-subtitle {
+    font-size: 1.1rem;
+    color: #666;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .trending-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+    gap: 2rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    .trending-grid {
+      grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  .trending-product-card {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .trending-product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .trending-product-image {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  .trending-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .trending-product-card:hover .trending-product-image img {
+    transform: scale(1.05);
+  }
+
+  .trending-product-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: #ff4757;
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .trending-product-content {
+    padding: 1.5rem;
+  }
+
+  .trending-product-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .trending-product-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .trending-product-title a:hover {
+    color: #ff4757;
+  }
+
+  .trending-product-price {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ff4757;
+    margin-bottom: 1rem;
+  }
+
+  .trending-product-price .compare-price {
+    text-decoration: line-through;
+    color: #999;
+    font-weight: 400;
+    margin-right: 0.5rem;
+  }
+
+  .trending-product-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .trending-product-btn {
+    flex: 1;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .trending-product-btn.primary {
+    background: #ff4757;
+    color: #ffffff;
+  }
+
+  .trending-product-btn.primary:hover {
+    background: #e63946;
+  }
+
+  .trending-product-btn.secondary {
+    background: transparent;
+    color: #ff4757;
+    border: 2px solid #ff4757;
+  }
+
+  .trending-product-btn.secondary:hover {
+    background: #ff4757;
+    color: #ffffff;
+  }
+
+  .trending-view-all {
+    text-align: center;
+    margin-top: 3rem;
+  }
+
+  .trending-view-all-btn {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: transparent;
+    color: #ff4757;
+    border: 2px solid #ff4757;
+    border-radius: 50px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .trending-view-all-btn:hover {
+    background: #ff4757;
+    color: #ffffff;
+  }
+
+  @media screen and (max-width: 749px) {
+    .trending-products-{{ section.id }} {
+      padding: 0 1rem;
+    }
+
+    .trending-product-content {
+      padding: 1rem;
+    }
+
+    .trending-product-actions {
+      flex-direction: column;
+    }
+  }
+{%- endstyle -%}
+
+<div class="trending-products-{{ section.id }} section-{{ section.id }}-padding">
+  <div class="trending-header">
+    {%- if section.settings.title != blank -%}
+      <h2 class="trending-title">{{ section.settings.title }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subtitle != blank -%}
+      <p class="trending-subtitle">{{ section.settings.subtitle }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="trending-grid">
+    {%- if section.settings.collection != blank and section.settings.collection.products.size > 0 -%}
+      {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+        <div class="trending-product-card">
+          <div class="trending-product-image">
+            <a href="{{ product.url }}">
+              <img 
+                src="{{ product.featured_image | image_url: width: 400 }}" 
+                alt="{{ product.title }}"
+                loading="lazy"
+              >
+            </a>
+            
+            {%- if product.compare_at_price > product.price -%}
+              <div class="trending-product-badge">Sale</div>
+            {%- elsif product.tags contains 'new' -%}
+              <div class="trending-product-badge">New</div>
+            {%- endif -%}
+          </div>
+
+          <div class="trending-product-content">
+            <h3 class="trending-product-title">
+              <a href="{{ product.url }}">{{ product.title }}</a>
+            </h3>
+
+            <div class="trending-product-price">
+              {%- if product.compare_at_price > product.price -%}
+                <span class="compare-price">{{ product.compare_at_price | money }}</span>
+              {%- endif -%}
+              {{ product.price | money }}
+            </div>
+
+            <div class="trending-product-actions">
+              <form action="/cart/add" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                <button type="submit" class="trending-product-btn primary">
+                  Add to Cart
+                </button>
+              </form>
+              <a href="{{ product.url }}" class="trending-product-btn secondary">
+                Quick View
+              </a>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..section.settings.products_to_show) -%}
+        <div class="trending-product-card">
+          <div class="trending-product-image">
+            <div style="background: #f0f0f0; width: 100%; height: 100%;"></div>
+          </div>
+          <div class="trending-product-content">
+            <h3 class="trending-product-title">Sample Product</h3>
+            <div class="trending-product-price">$99.99</div>
+            <div class="trending-product-actions">
+              <button class="trending-product-btn primary">Add to Cart</button>
+              <button class="trending-product-btn secondary">Quick View</button>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.show_view_all and more_in_collection and section.settings.collection != blank -%}
+    <div class="trending-view-all">
+      <a href="{{ section.settings.collection.url }}" class="trending-view-all-btn">
+        View All Products
+      </a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Trending Products",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "default": "Trending Now",
+      "label": "Section title"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section subtitle"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 2,
+      "default": 8,
+      "label": "Products to show"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "label": "Columns on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "default": true,
+      "label": "Show 'View all' button"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_desktop_slider",
+      "default": false,
+      "label": "Enable desktop slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": false,
+      "label": "Enable mobile swipe"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trending Products"
+    }
+  ]
+}
+{% endschema %} 

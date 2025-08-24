@@ -1,0 +1,117 @@
+{
+  "sections": {
+    "hero_banner": {
+      "type": "hero-banner",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "heading": "New Collection 2024",
+            "subheading": "Discover the latest trends in fashion",
+            "button_label": "Shop Now",
+            "button_link": "shopify://collections/all",
+            "button_style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1"
+      ],
+      "settings": {
+        "autoplay": true,
+        "autoplay_speed": 5000,
+        "show_arrows": true,
+        "show_dots": true,
+        "height": "large"
+      }
+    },
+    "category_grid": {
+      "type": "category-grid",
+      "blocks": {
+        "men": {
+          "type": "category",
+          "settings": {
+            "title": "Men",
+            "link": "shopify://collections/men",
+            "color": "#1a1a1a"
+          }
+        },
+        "women": {
+          "type": "category",
+          "settings": {
+            "title": "Women",
+            "link": "shopify://collections/women",
+            "color": "#ff6b6b"
+          }
+        }
+      },
+      "block_order": [
+        "men",
+        "women"
+      ],
+      "settings": {
+        "title": "Shop by Category",
+        "columns_desktop": 3,
+        "columns_mobile": 2,
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "trending_products": {
+      "type": "trending-products",
+      "settings": {
+        "title": "Trending Now",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "columns_mobile": 2,
+        "show_view_all": true,
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "promotional_banner": {
+      "type": "promotional-banner",
+      "settings": {
+        "title": "Limited Time Offer",
+        "subtitle": "Get 20% off on your first order",
+        "button_label": "Shop Now",
+        "button_link": "shopify://collections/sale",
+        "text_color": "#ffffff",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "bestsellers": {
+      "type": "bestsellers",
+      "settings": {
+        "title": "Bestsellers",
+        "products_to_show": 6,
+        "columns_desktop": 3,
+        "columns_mobile": 2,
+        "show_view_all": true,
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "title": "Stay Updated",
+        "subtitle": "Subscribe to get the latest fashion updates and exclusive offers",
+        "button_label": "Subscribe",
+        "background_color": "#f8f9fa",
+        "text_color": "#1a1a1a",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    }
+  },
+  "order": [
+    "hero_banner",
+    "category_grid",
+    "trending_products",
+    "promotional_banner",
+    "bestsellers",
+    "newsletter"
+  ]
+}

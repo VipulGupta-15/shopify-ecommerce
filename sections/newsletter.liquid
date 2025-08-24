@@ -1,0 +1,420 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .newsletter-{{ section.id }} {
+    background: {{ section.settings.background_color | default: '#f8f9fa' }};
+    border-radius: 20px;
+    margin: 0 2rem;
+    overflow: hidden;
+  }
+
+  .newsletter-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .newsletter-container {
+      padding: 4rem 2rem;
+    }
+  }
+
+  .newsletter-content {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .newsletter-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: {{ section.settings.text_color | default: '#1a1a1a' }};
+    margin-bottom: 1rem;
+  }
+
+  .newsletter-subtitle {
+    font-size: 1.1rem;
+    color: {{ section.settings.text_color | default: '#1a1a1a' }};
+    opacity: 0.8;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .newsletter-form {
+    display: flex;
+    gap: 1rem;
+    max-width: 500px;
+    margin: 0 auto 2rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    .newsletter-form {
+      flex-direction: column;
+    }
+  }
+
+  .newsletter-input {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    font-size: 1rem;
+    background: #ffffff;
+    color: #1a1a1a;
+    transition: all 0.3s ease;
+  }
+
+  .newsletter-input:focus {
+    outline: none;
+    border-color: #ff4757;
+    box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1);
+  }
+
+  .newsletter-input::placeholder {
+    color: #999;
+  }
+
+  .newsletter-button {
+    padding: 1rem 2rem;
+    background: {{ section.settings.button_background_color | default: '#ff4757' }};
+    color: {{ section.settings.button_text_color | default: '#ffffff' }};
+    border: none;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .newsletter-button:hover {
+    background: {{ section.settings.button_hover_color | default: '#e63946' }};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .newsletter-disclaimer {
+    font-size: 0.9rem;
+    color: {{ section.settings.text_color | default: '#1a1a1a' }};
+    opacity: 0.7;
+    margin-bottom: 2rem;
+  }
+
+  .newsletter-social {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .newsletter-social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    background: #ffffff;
+    border-radius: 50%;
+    color: #1a1a1a;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .newsletter-social-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    color: #ff4757;
+  }
+
+  .newsletter-social-link svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .newsletter-success {
+    display: none;
+    color: #28a745;
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+
+  .newsletter-error {
+    display: none;
+    color: #dc3545;
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    .newsletter-{{ section.id }} {
+      margin: 0 1rem;
+    }
+
+    .newsletter-container {
+      padding: 2rem 1rem;
+    }
+  }
+{%- endstyle -%}
+
+<div class="newsletter-{{ section.id }} section-{{ section.id }}-padding">
+  <div class="newsletter-container">
+    <div class="newsletter-content">
+      {%- if section.settings.title != blank -%}
+        <h2 class="newsletter-title">{{ section.settings.title }}</h2>
+      {%- endif -%}
+      
+      {%- if section.settings.subtitle != blank -%}
+        <p class="newsletter-subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+
+      <form class="newsletter-form" id="newsletter-form-{{ section.id }}">
+        <input 
+          type="email" 
+          class="newsletter-input" 
+          placeholder="{{ section.settings.placeholder_text | default: 'Enter your email address' }}"
+          required
+        >
+        <button type="submit" class="newsletter-button">
+          {{ section.settings.button_label | default: 'Subscribe' }}
+        </button>
+      </form>
+
+      <div class="newsletter-success" id="newsletter-success-{{ section.id }}">
+        {{ section.settings.success_message | default: 'Thank you for subscribing!' }}
+      </div>
+
+      <div class="newsletter-error" id="newsletter-error-{{ section.id }}">
+        {{ section.settings.error_message | default: 'Something went wrong. Please try again.' }}
+      </div>
+
+      {%- if section.settings.show_disclaimer -%}
+        <p class="newsletter-disclaimer">
+          {{ section.settings.disclaimer_text | default: 'By subscribing, you agree to receive marketing emails from us. You can unsubscribe at any time.' }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.show_social_links -%}
+        <div class="newsletter-social">
+          {%- if section.settings.facebook_url != blank -%}
+            <a href="{{ section.settings.facebook_url }}" class="newsletter-social-link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.instagram_url != blank -%}
+            <a href="{{ section.settings.instagram_url }}" class="newsletter-social-link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.twitter_url != blank -%}
+            <a href="{{ section.settings.twitter_url }}" class="newsletter-social-link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24">
+                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.youtube_url != blank -%}
+            <a href="{{ section.settings.youtube_url }}" class="newsletter-social-link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('newsletter-form-{{ section.id }}');
+    const success = document.getElementById('newsletter-success-{{ section.id }}');
+    const error = document.getElementById('newsletter-error-{{ section.id }}');
+
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const email = form.querySelector('input[type="email"]').value;
+        
+        // Here you would typically send the email to your newsletter service
+        // For now, we'll just show a success message
+        success.style.display = 'block';
+        error.style.display = 'none';
+        form.reset();
+        
+        // Hide success message after 5 seconds
+        setTimeout(() => {
+          success.style.display = 'none';
+        }, 5000);
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "default": "Stay Updated",
+      "label": "Newsletter title"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "default": "Subscribe to get the latest fashion updates and exclusive offers",
+      "label": "Newsletter subtitle"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_text",
+      "default": "Enter your email address",
+      "label": "Email placeholder text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Subscribe",
+      "label": "Button label"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "default": "Thank you for subscribing!",
+      "label": "Success message"
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "default": "Something went wrong. Please try again.",
+      "label": "Error message"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_disclaimer",
+      "default": true,
+      "label": "Show disclaimer"
+    },
+    {
+      "type": "textarea",
+      "id": "disclaimer_text",
+      "default": "By subscribing, you agree to receive marketing emails from us. You can unsubscribe at any time.",
+      "label": "Disclaimer text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_links",
+      "default": true,
+      "label": "Show social media links"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "twitter_url",
+      "label": "Twitter URL"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "default": "#f8f9fa",
+      "label": "Background color"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "default": "#1a1a1a",
+      "label": "Text color"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "default": "#ff4757",
+      "label": "Button background color"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "default": "#ffffff",
+      "label": "Button text color"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "default": "#e63946",
+      "label": "Button hover color"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter"
+    }
+  ]
+}
+{% endschema %}

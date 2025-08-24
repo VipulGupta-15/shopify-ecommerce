@@ -1,0 +1,282 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .promotional-banner-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    margin: 0 2rem;
+  }
+
+  .promotional-banner-background {
+    position: relative;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  @media screen and (min-width: 750px) {
+    .promotional-banner-background {
+      min-height: 400px;
+    }
+  }
+
+  .promotional-banner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      135deg,
+      rgba(0, 0, 0, 0.4) 0%,
+      rgba(0, 0, 0, 0.2) 50%,
+      rgba(0, 0, 0, 0.4) 100%
+    );
+  }
+
+  .promotional-banner-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: {{ section.settings.text_color }};
+    max-width: 600px;
+    padding: 2rem;
+  }
+
+  .promotional-banner-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .promotional-banner-subtitle {
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+    opacity: 0.9;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .promotional-banner-button {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background: {{ section.settings.button_background_color | default: '#ff4757' }};
+    color: {{ section.settings.button_text_color | default: '#ffffff' }};
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    border: 2px solid {{ section.settings.button_background_color | default: '#ff4757' }};
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .promotional-banner-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    background: transparent;
+    color: {{ section.settings.button_background_color | default: '#ff4757' }};
+  }
+
+  .promotional-banner-badge {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    background: {{ section.settings.badge_background_color | default: '#ff4757' }};
+    color: {{ section.settings.badge_text_color | default: '#ffffff' }};
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    z-index: 3;
+  }
+
+  @media screen and (max-width: 749px) {
+    .promotional-banner-{{ section.id }} {
+      margin: 0 1rem;
+    }
+
+    .promotional-banner-content {
+      padding: 1.5rem;
+    }
+
+    .promotional-banner-badge {
+      top: 1rem;
+      right: 1rem;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.8rem;
+    }
+  }
+
+  /* Animation */
+  .promotional-banner-{{ section.id }} {
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+{%- endstyle -%}
+
+<div class="promotional-banner-{{ section.id }} section-{{ section.id }}-padding">
+  <div class="promotional-banner-background" 
+       style="background-image: url('{{ section.settings.background_image | image_url: width: 1920 }}');">
+    
+    {%- if section.settings.badge_text != blank -%}
+      <div class="promotional-banner-badge">
+        {{ section.settings.badge_text }}
+      </div>
+    {%- endif -%}
+
+    <div class="promotional-banner-overlay"></div>
+    
+    <div class="promotional-banner-content">
+      {%- if section.settings.title != blank -%}
+        <h2 class="promotional-banner-title">{{ section.settings.title }}</h2>
+      {%- endif -%}
+      
+      {%- if section.settings.subtitle != blank -%}
+        <p class="promotional-banner-subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+      
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a href="{{ section.settings.button_link }}" class="promotional-banner-button">
+          {{ section.settings.button_label }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Promotional Banner",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "default": "Limited Time Offer",
+      "label": "Banner title"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "default": "Get 20% off on your first order",
+      "label": "Banner subtitle"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Shop Now",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text (optional)"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "default": "#ffffff",
+      "label": "Text color"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "default": "#ff4757",
+      "label": "Button background color"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "default": "#ffffff",
+      "label": "Button text color"
+    },
+    {
+      "type": "color",
+      "id": "badge_background_color",
+      "default": "#ff4757",
+      "label": "Badge background color"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "default": "#ffffff",
+      "label": "Badge text color"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promotional Banner"
+    }
+  ]
+}
+{% endschema %} 

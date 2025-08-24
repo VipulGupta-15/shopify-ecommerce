@@ -1,0 +1,484 @@
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'component-banner.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .hero-banner-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-slider {
+    position: relative;
+    {%- if section.settings.height == 'small' -%}
+      height: 400px;
+    {%- elsif section.settings.height == 'medium' -%}
+      height: 600px;
+    {%- else -%}
+      height: 800px;
+    {%- endif -%}
+  }
+
+  @media screen and (max-width: 749px) {
+    .hero-slider {
+      {%- if section.settings.height == 'small' -%}
+        height: 300px;
+      {%- elsif section.settings.height == 'medium' -%}
+        height: 400px;
+      {%- else -%}
+        height: 500px;
+      {%- endif -%}
+    }
+  }
+
+  .hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .hero-slide.active {
+    opacity: 1;
+  }
+
+  .hero-slide-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #ffffff;
+    z-index: 2;
+    max-width: 600px;
+    width: 90%;
+  }
+
+  .hero-slide-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1;
+  }
+
+  .hero-slide h2 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .hero-slide p {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .hero-slide .btn {
+    display: inline-block;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .hero-slide .btn-primary {
+    background: #ff4757;
+    color: #ffffff;
+    border: 2px solid #ff4757;
+  }
+
+  .hero-slide .btn-primary:hover {
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .hero-slide .btn-secondary {
+    background: transparent;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+  }
+
+  .hero-slide .btn-secondary:hover {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .hero-slider-nav {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    z-index: 3;
+  }
+
+  .hero-slider-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .hero-slider-dot.active {
+    background: #ffffff;
+    transform: scale(1.2);
+  }
+
+  .hero-slider-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 3;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-slider-arrow:hover {
+    background: #ffffff;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .hero-slider-arrow.prev {
+    left: 2rem;
+  }
+
+  .hero-slider-arrow.next {
+    right: 2rem;
+  }
+
+  .hero-slider-arrow svg {
+    width: 20px;
+    height: 20px;
+    fill: #000000;
+  }
+
+  @media screen and (max-width: 749px) {
+    .hero-slider-arrow {
+      width: 40px;
+      height: 40px;
+    }
+
+    .hero-slider-arrow.prev {
+      left: 1rem;
+    }
+
+    .hero-slider-arrow.next {
+      right: 1rem;
+    }
+  }
+{%- endstyle -%}
+
+<div class="hero-banner-{{ section.id }} section-{{ section.id }}-padding">
+  <div class="hero-slider" id="hero-slider-{{ section.id }}">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'slide' -%}
+          <div class="hero-slide{% if forloop.first %} active{% endif %}" 
+               style="background-image: url('{{ block.settings.image | image_url: width: 1920 }}');"
+               data-slide="{{ forloop.index0 }}">
+            <div class="hero-slide-overlay"></div>
+            <div class="hero-slide-content">
+              {%- if block.settings.heading != blank -%}
+                <h2>{{ block.settings.heading }}</h2>
+              {%- endif -%}
+              {%- if block.settings.subheading != blank -%}
+                <p>{{ block.settings.subheading }}</p>
+              {%- endif -%}
+              {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
+                <a href="{{ block.settings.button_link }}" 
+                   class="btn btn-{{ block.settings.button_style }}">
+                  {{ block.settings.button_label }}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+
+    {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
+      <button class="hero-slider-arrow prev" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+      </button>
+      <button class="hero-slider-arrow next" aria-label="Next slide">
+        <svg viewBox="0 0 24 24">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+    {%- endif -%}
+
+    {%- if section.settings.show_dots and section.blocks.size > 1 -%}
+      <div class="hero-slider-nav">
+        {%- for block in section.blocks -%}
+          <button class="hero-slider-dot{% if forloop.first %} active{% endif %}" 
+                  data-slide="{{ forloop.index0 }}" 
+                  aria-label="Go to slide {{ forloop.index }}">
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  class HeroSlider {
+    constructor(container) {
+      this.container = container;
+      this.slides = container.querySelectorAll('.hero-slide');
+      this.dots = container.querySelectorAll('.hero-slider-dot');
+      this.prevBtn = container.querySelector('.hero-slider-arrow.prev');
+      this.nextBtn = container.querySelector('.hero-slider-arrow.next');
+      this.currentSlide = 0;
+      this.autoplayInterval = null;
+      this.autoplaySpeed = {{ section.settings.autoplay_speed | default: 5000 }};
+      this.autoplay = {{ section.settings.autoplay | json }};
+
+      this.init();
+    }
+
+    init() {
+      if (this.slides.length <= 1) return;
+
+      if (this.prevBtn) {
+        this.prevBtn.addEventListener('click', () => this.prevSlide());
+      }
+
+      if (this.nextBtn) {
+        this.nextBtn.addEventListener('click', () => this.nextSlide());
+      }
+
+      this.dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => this.goToSlide(index));
+      });
+
+      if (this.autoplay) {
+        this.startAutoplay();
+        this.container.addEventListener('mouseenter', () => this.stopAutoplay());
+        this.container.addEventListener('mouseleave', () => this.startAutoplay());
+      }
+    }
+
+    goToSlide(index) {
+      this.slides[this.currentSlide].classList.remove('active');
+      this.dots[this.currentSlide]?.classList.remove('active');
+      
+      this.currentSlide = index;
+      
+      this.slides[this.currentSlide].classList.add('active');
+      this.dots[this.currentSlide]?.classList.add('active');
+    }
+
+    nextSlide() {
+      const next = (this.currentSlide + 1) % this.slides.length;
+      this.goToSlide(next);
+    }
+
+    prevSlide() {
+      const prev = this.currentSlide === 0 ? this.slides.length - 1 : this.currentSlide - 1;
+      this.goToSlide(prev);
+    }
+
+    startAutoplay() {
+      if (this.autoplayInterval) return;
+      this.autoplayInterval = setInterval(() => this.nextSlide(), this.autoplaySpeed);
+    }
+
+    stopAutoplay() {
+      if (this.autoplayInterval) {
+        clearInterval(this.autoplayInterval);
+        this.autoplayInterval = null;
+      }
+    }
+  }
+
+  // Initialize slider when DOM is loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    const sliderContainer = document.getElementById('hero-slider-{{ section.id }}');
+    if (sliderContainer) {
+      new HeroSlider(sliderContainer);
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "height",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "large",
+      "label": "Banner height"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "default": true,
+      "label": "Enable autoplay"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 3000,
+      "max": 8000,
+      "step": 500,
+      "default": 5000,
+      "label": "Autoplay speed (ms)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "default": true,
+      "label": "Show navigation arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "default": true,
+      "label": "Show navigation dots"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "New Collection",
+          "label": "Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "subheading",
+          "default": "Discover the latest trends in fashion",
+          "label": "Subheading"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "default": "Shop Now",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ],
+          "default": "primary",
+          "label": "Button style"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Banner",
+      "blocks": [
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %} 
